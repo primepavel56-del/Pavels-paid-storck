@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pavel's Collection - Official Store</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 pb-28 md:pb-12">
+
+    <header class="bg-white/90 backdrop-blur-2xl border-b border-slate-100/80 sticky top-0 z-40 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4">
+            <div class="flex items-center space-x-2 cursor-pointer group" onclick="switchTab('home')">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                    <i class="fa-solid fa-bag-shopping text-base"></i>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-1.5">
+                        <h1 id="brandTitle" class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">Pavel's Collection</h1>
+                        <svg class="w-4 h-4 text-[#0095F6] shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1.9 14.7L5.6 12.2l1.4-1.4 3 3 7-7 1.4 1.4-8.4 8.5z"/>
+                        </svg>
+                    </div>
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block -mt-0.5">Verified Store</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                <div class="relative flex items-center bg-slate-100 px-3 py-2 rounded-full cursor-pointer">
+                    <select id="countryFlagSelect" class="appearance-none bg-transparent text-sm focus:outline-none pr-4 cursor-pointer">
+                        <option value="BD">🇧🇩</option>
+                        <option value="US">🇺🇸</option>
+                        <option value="IN">🇮🇳</option>
+                    </select>
+                    <div class="absolute right-2.5 pointer-events-none text-[10px] text-slate-500"><i class="fa-solid fa-chevron-down"></i></div>
+                </div>
+
+                <div class="w-full sm:w-64 md:w-72 relative">
+                    <input type="text" id="searchInput" onkeyup="filterProducts()" placeholder="Search Product, Image or Video..." class="w-full pl-9 pr-4 py-2.5 bg-slate-100/90 rounded-full text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:bg-white transition-all">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <div class="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-none" id="categoryFilters"></div>
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+    </main>
+
+    <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-2xl border border-slate-200/80 py-2.5 px-8 rounded-full z-50 shadow-xl shadow-slate-200/50 w-[85%] max-w-xs">
+        <div class="flex justify-around items-center">
+            <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center text-blue-600 transition"><i class="fa-solid fa-house text-base"></i><span class="text-[10px] font-bold mt-0.5">Home</span></button>
+            <button onclick="switchTab('store')" id="nav-store" class="nav-btn flex flex-col items-center text-slate-400 hover:text-blue-600 transition"><i class="fa-solid fa-store text-base"></i><span class="text-[10px] font-medium mt-0.5">Store</span></button>
+            <button onclick="switchTab('market')" id="nav-market" class="nav-btn flex flex-col items-center text-slate-400 hover:text-blue-600 transition"><i class="fa-solid fa-shop text-base"></i><span class="text-[10px] font-medium mt-0.5">Market</span></button>
+        </div>
+    </nav>
+
+    <div id="buyModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white max-w-md w-full p-6 rounded-3xl shadow-2xl relative">
+            <button onclick="closeBuyModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark text-sm"></i></button>
+            <h3 class="text-lg font-bold text-slate-900 mb-1" id="modalTitle"></h3>
+            <p class="text-blue-600 font-extrabold text-xl mb-4" id="modalPrice">৳0</p>
+            <form id="orderForm" onsubmit="submitOrder(event)" class="space-y-3 mb-2">
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">Full Name:</label><input type="text" id="orderName" placeholder="e.g. Pavel Ahmed" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">Email Address:</label><input type="email" id="orderEmail" placeholder="e.g. pavel@gmail.com" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">Phone Number:</label><input type="tel" id="orderPhone" placeholder="e.g. 01700000000" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-2xl text-sm shadow-md transition mt-2">Submit Order to Admin</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let allProducts = [];
+        let categories = [];
+        let currentCategory = 'All';
+        let selectedProductToBuy = null;
+
+        async function detectUserLocation() {
+            try {
+                const res = await fetch('https://ipwho.is/');
+                const data = await res.json();
+                if(data.success) {
+                    document.getElementById('countryFlagSelect').value = data.country_code;
+                    fetch('/api/track-visitor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ip: data.ip, country: data.country }) });
+                }
+            } catch (e) {}
+        }
+
+        async function syncData() {
+            try {
+                const res = await fetch('/api/database');
+                const data = await res.json();
+                document.getElementById('brandTitle').innerText = data.profile.name;
+                categories = data.categories;
+                allProducts = data.products;
+                renderCategories();
+                renderProducts(allProducts);
+            } catch (err) {}
+        }
+
+        function renderCategories() {
+            let html = `<button onclick="filterCategory('All')" class="cat-pill ${currentCategory === 'All' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'} px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition">All Items</button>`;
+            categories.forEach(cat => {
+                html += `<button onclick="filterCategory('${cat}')" class="cat-pill ${currentCategory === cat ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'} px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition">${cat}</button>`;
+            });
+            document.getElementById('categoryFilters').innerHTML = html;
+        }
+
+        function renderProducts(products) {
+            const grid = document.getElementById('productGrid');
+            if(products.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-16 bg-white rounded-3xl border border-dashed border-slate-200"><i class="fa-solid fa-box-open text-slate-300 text-3xl mb-2"></i><p class="text-slate-400 text-sm">No items found.</p></div>`;
+                return;
+            }
+            let html = '';
+            products.forEach(p => {
+                html += `
+                    <div class="bg-white rounded-3xl border border-slate-100 shadow-xs hover:shadow-xl transition duration-300 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative h-56 bg-slate-100">
+                                ${p.type === 'video' ? `<video src="${p.media}" controls class="w-full h-full object-cover"></video>` : `<img src="${p.media}" class="w-full h-full object-cover">`}
+                                <span class="absolute top-3 left-3 bg-white/90 backdrop-blur-md text-slate-800 text-[10px] font-bold px-2.5 py-1 rounded-lg uppercase">${p.category}</span>
+                            </div>
+                            <div class="p-4.5"><h3 class="font-bold text-slate-900 text-sm line-clamp-1">${p.title}</h3><p class="text-blue-600 font-extrabold text-base mt-1">${p.currency}${p.price}</p><p class="text-slate-500 text-xs mt-1.5 line-clamp-2">${p.desc}</p></div>
+                        </div>
+                        <div class="p-4.5 pt-0"><button onclick="openBuyModal('${p.title.replace(/'/g, "\\'")}', '${p.currency}${p.price}')" class="w-full bg-slate-900 hover:bg-blue-600 text-white font-bold py-2.5 rounded-xl text-xs transition">Buy Now</button></div>
+                    </div>`;
+            });
+            grid.innerHTML = html;
+        }
+
+        function filterCategory(cat) {
+            currentCategory = cat;
+            renderCategories();
+            if(cat === 'All') renderProducts(allProducts);
+            else renderProducts(allProducts.filter(p => p.category === cat));
+        }
+
+        function filterProducts() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            renderProducts(allProducts.filter(p => p.title.toLowerCase().includes(keyword) || p.desc.toLowerCase().includes(keyword)));
+        }
+
+        function openBuyModal(title, price) {
+            selectedProductToBuy = { title, price };
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalPrice').innerText = price;
+            document.getElementById('orderForm').reset();
+            document.getElementById('buyModal').classList.remove('hidden');
+        }
+
+        function closeBuyModal() { document.getElementById('buyModal').classList.add('hidden'); }
+
+        async function submitOrder(e) {
+            e.preventDefault();
+            const res = await fetch('/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ productTitle: selectedProductToBuy.title, price: selectedProductToBuy.price, name: document.getElementById('orderName').value, email: document.getElementById('orderEmail').value, phone: document.getElementById('orderPhone').value })
+            });
+            if(res.ok) { alert('Order Placed Successfully!'); closeBuyModal(); }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('text-blue-600'); b.classList.add('text-slate-400'); });
+            document.getElementById(`nav-${tab}`).classList.remove('text-slate-400');
+            document.getElementById(`nav-${tab}`).classList.add('text-blue-600');
+        }
+
+        detectUserLocation();
+        setInterval(syncData, 3000);
+        syncData();
+    </script>
+</body>
+</html>
