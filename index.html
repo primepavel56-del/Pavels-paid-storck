@@ -13,8 +13,10 @@
 </head>
 <body class="bg-slate-50 text-slate-800 pb-28 md:pb-12">
 
+    <!-- Top Digital Header -->
     <header class="bg-white/90 backdrop-blur-2xl border-b border-slate-100/80 sticky top-0 z-40 transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4">
+            
             <div class="flex items-center space-x-2 cursor-pointer group" onclick="switchTab('home')">
                 <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
                     <i class="fa-solid fa-bag-shopping text-base"></i>
@@ -48,11 +50,16 @@
         </div>
     </header>
 
+    <!-- Main Content -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <!-- Dynamic Category Pills -->
         <div class="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-none" id="categoryFilters"></div>
+        
+        <!-- Products Grid (Shows only Title, Image/Video, Price outside) -->
         <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
     </main>
 
+    <!-- Bottom Navigation -->
     <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-2xl border border-slate-200/80 py-2.5 px-8 rounded-full z-50 shadow-xl shadow-slate-200/50 w-[85%] max-w-xs">
         <div class="flex justify-around items-center">
             <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center text-blue-600 transition"><i class="fa-solid fa-house text-base"></i><span class="text-[10px] font-bold mt-0.5">Home</span></button>
@@ -61,11 +68,33 @@
         </div>
     </nav>
 
+    <!-- Product Details Modal (Opens when clicking a product card) -->
+    <div id="detailsModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white max-w-xl w-full p-6 rounded-3xl shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeDetailsModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center z-10"><i class="fa-solid fa-xmark text-sm"></i></button>
+            
+            <div id="modalMediaContainer" class="rounded-2xl overflow-hidden bg-slate-100 h-72 mb-4 relative"></div>
+            
+            <div class="space-y-2 mb-6">
+                <span id="modalCategory" class="bg-blue-50 text-blue-600 text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider"></span>
+                <h2 id="modalTitle" class="text-xl font-bold text-slate-900"></h2>
+                <p id="modalPrice" class="text-blue-600 font-extrabold text-2xl"></p>
+                <div class="pt-2 border-t border-slate-100">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Description</h4>
+                    <p id="modalDesc" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line"></p>
+                </div>
+            </div>
+
+            <button onclick="openBuyModalFromDetails()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-2xl text-sm shadow-md transition">Buy Now</button>
+        </div>
+    </div>
+
+    <!-- Buy / Order Modal -->
     <div id="buyModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <div class="bg-white max-w-md w-full p-6 rounded-3xl shadow-2xl relative">
             <button onclick="closeBuyModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark text-sm"></i></button>
-            <h3 class="text-lg font-bold text-slate-900 mb-1" id="modalTitle"></h3>
-            <p class="text-blue-600 font-extrabold text-xl mb-4" id="modalPrice">৳0</p>
+            <h3 class="text-lg font-bold text-slate-900 mb-1" id="buyModalTitle"></h3>
+            <p class="text-blue-600 font-extrabold text-xl mb-4" id="buyModalPrice">৳0</p>
             <form id="orderForm" onsubmit="submitOrder(event)" class="space-y-3 mb-2">
                 <div><label class="block text-xs font-bold text-slate-700 mb-1">Full Name:</label><input type="text" id="orderName" placeholder="e.g. Pavel Ahmed" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
                 <div><label class="block text-xs font-bold text-slate-700 mb-1">Email Address:</label><input type="email" id="orderEmail" placeholder="e.g. pavel@gmail.com" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
@@ -79,7 +108,7 @@
         let allProducts = [];
         let categories = [];
         let currentCategory = 'All';
-        let selectedProductToBuy = null;
+        let activeProduct = null;
 
         async function detectUserLocation() {
             try {
@@ -104,6 +133,7 @@
             } catch (err) {}
         }
 
+        // শুধু অ্যাডমিন যে ক্যাটাগরিগুলো রাখবে, সেগুলোই ফিল্টারে দেখাবে
         function renderCategories() {
             let html = `<button onclick="filterCategory('All')" class="cat-pill ${currentCategory === 'All' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'} px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition">All Items</button>`;
             categories.forEach(cat => {
@@ -112,6 +142,7 @@
             document.getElementById('categoryFilters').innerHTML = html;
         }
 
+        // বাইরের কার্ডে শুধু ছবি/ভিডিও, টাইটেল আর দাম দেখাবে। ক্লিক করলে ডিটেইলস পপআপ আসবে।
         function renderProducts(products) {
             const grid = document.getElementById('productGrid');
             if(products.length === 0) {
@@ -121,18 +152,64 @@
             let html = '';
             products.forEach(p => {
                 html += `
-                    <div class="bg-white rounded-3xl border border-slate-100 shadow-xs hover:shadow-xl transition duration-300 overflow-hidden flex flex-col justify-between">
+                    <div onclick='openDetailsModal(${JSON.stringify(p)})' class="bg-white rounded-3xl border border-slate-100 shadow-xs hover:shadow-xl hover:-translate-y-1 transition duration-300 overflow-hidden flex flex-col justify-between cursor-pointer">
                         <div>
-                            <div class="relative h-56 bg-slate-100">
-                                ${p.type === 'video' ? `<video src="${p.media}" controls class="w-full h-full object-cover"></video>` : `<img src="${p.media}" class="w-full h-full object-cover">`}
+                            <div class="relative h-56 bg-slate-100 pointer-events-none">
+                                ${p.type === 'video' ? `<video src="${p.media}" class="w-full h-full object-cover"></video>` : `<img src="${p.media}" class="w-full h-full object-cover">`}
                                 <span class="absolute top-3 left-3 bg-white/90 backdrop-blur-md text-slate-800 text-[10px] font-bold px-2.5 py-1 rounded-lg uppercase">${p.category}</span>
                             </div>
-                            <div class="p-4.5"><h3 class="font-bold text-slate-900 text-sm line-clamp-1">${p.title}</h3><p class="text-blue-600 font-extrabold text-base mt-1">${p.currency}${p.price}</p><p class="text-slate-500 text-xs mt-1.5 line-clamp-2">${p.desc}</p></div>
+                            <div class="p-4.5">
+                                <h3 class="font-bold text-slate-900 text-sm line-clamp-1">${p.title}</h3>
+                                <p class="text-blue-600 font-extrabold text-base mt-1">${p.currency}${p.price}</p>
+                            </div>
                         </div>
-                        <div class="p-4.5 pt-0"><button onclick="openBuyModal('${p.title.replace(/'/g, "\\'")}', '${p.currency}${p.price}')" class="w-full bg-slate-900 hover:bg-blue-600 text-white font-bold py-2.5 rounded-xl text-xs transition">Buy Now</button></div>
+                        <div class="p-4.5 pt-0">
+                            <span class="block text-center bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-xs transition">View Details</span>
+                        </div>
                     </div>`;
             });
             grid.innerHTML = html;
+        }
+
+        function openDetailsModal(product) {
+            activeProduct = product;
+            document.getElementById('modalTitle').innerText = product.title;
+            document.getElementById('modalPrice').innerText = product.currency + product.price;
+            document.getElementById('modalDesc').innerText = product.desc;
+            document.getElementById('modalCategory').innerText = product.category;
+            
+            const container = document.getElementById('modalMediaContainer');
+            if(product.type === 'video') {
+                container.innerHTML = `<video src="${product.media}" controls autoplay class="w-full h-full object-contain bg-black"></video>`;
+            } else {
+                container.innerHTML = `<img src="${product.media}" class="w-full h-full object-contain bg-slate-900">`;
+            }
+            document.getElementById('detailsModal').classList.remove('hidden');
+        }
+
+        function closeDetailsModal() {
+            document.getElementById('detailsModal').classList.add('hidden');
+            document.getElementById('modalMediaContainer').innerHTML = '';
+        }
+
+        function openBuyModalFromDetails() {
+            closeDetailsModal();
+            document.getElementById('buyModalTitle').innerText = activeProduct.title;
+            document.getElementById('buyModalPrice').innerText = activeProduct.currency + activeProduct.price;
+            document.getElementById('orderForm').reset();
+            document.getElementById('buyModal').classList.remove('hidden');
+        }
+
+        function closeBuyModal() { document.getElementById('buyModal').classList.add('hidden'); }
+
+        async function submitOrder(e) {
+            e.preventDefault();
+            const res = await fetch('/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ productTitle: activeProduct.title, price: activeProduct.currency + activeProduct.price, name: document.getElementById('orderName').value, email: document.getElementById('orderEmail').value, phone: document.getElementById('orderPhone').value })
+            });
+            if(res.ok) { alert('Order Placed Successfully!'); closeBuyModal(); }
         }
 
         function filterCategory(cat) {
@@ -145,26 +222,6 @@
         function filterProducts() {
             const keyword = document.getElementById('searchInput').value.toLowerCase();
             renderProducts(allProducts.filter(p => p.title.toLowerCase().includes(keyword) || p.desc.toLowerCase().includes(keyword)));
-        }
-
-        function openBuyModal(title, price) {
-            selectedProductToBuy = { title, price };
-            document.getElementById('modalTitle').innerText = title;
-            document.getElementById('modalPrice').innerText = price;
-            document.getElementById('orderForm').reset();
-            document.getElementById('buyModal').classList.remove('hidden');
-        }
-
-        function closeBuyModal() { document.getElementById('buyModal').classList.add('hidden'); }
-
-        async function submitOrder(e) {
-            e.preventDefault();
-            const res = await fetch('/api/orders', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ productTitle: selectedProductToBuy.title, price: selectedProductToBuy.price, name: document.getElementById('orderName').value, email: document.getElementById('orderEmail').value, phone: document.getElementById('orderPhone').value })
-            });
-            if(res.ok) { alert('Order Placed Successfully!'); closeBuyModal(); }
         }
 
         function switchTab(tab) {
