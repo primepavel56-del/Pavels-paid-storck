@@ -7,61 +7,95 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body class="bg-gray-100 text-gray-800 font-sans pb-12">
+<body class="bg-gray-100 text-gray-800 font-sans pb-16">
 
-    <!-- Password Prompt Modal -->
+    <!-- Password Prompt Modal (Hidden Password Type: type="password") -->
     <div id="authModal" class="fixed inset-0 bg-slate-900 z-50 flex items-center justify-center p-4">
         <div class="bg-white max-w-sm w-full p-6 rounded-3xl shadow-2xl text-center">
             <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl"><i class="fa-solid fa-lock"></i></div>
             <h3 class="text-lg font-bold mb-1">Admin Access</h3>
-            <p class="text-xs text-gray-500 mb-4">Enter password to continue (@sakibbhaiwuu)</p>
+            <p class="text-xs text-gray-500 mb-4">Enter password to continue</p>
             <form onsubmit="verifyPassword(event)">
-                <input type="password" id="adminPassInput" placeholder="Enter Password" required class="w-full p-3 bg-gray-50 border rounded-xl text-sm mb-3 text-center">
-                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl text-sm">Login</button>
+                <!-- পাসওয়ার্ড এখন স্পষ্ট দেখা যাবে না (স্টার বা ডট দেখাবে) -->
+                <input type="password" id="adminPassInput" placeholder="••••••••••••" required class="w-full p-3 bg-gray-50 border rounded-xl text-sm mb-3 text-center focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl text-sm shadow-md">Login</button>
             </form>
         </div>
     </div>
 
+    <!-- Admin Dashboard (Full Mobile Friendly Responsive) -->
     <div id="adminDashboard" class="hidden">
-        <header class="bg-white shadow-xs px-6 py-4 flex justify-between items-center border-b border-gray-200">
-            <h1 class="font-bold text-gray-900"><i class="fa-solid fa-shield-halved text-blue-600 mr-2"></i> Admin Control Center</h1>
+        <header class="bg-white shadow-xs px-4 sm:px-6 py-4 flex justify-between items-center border-b border-gray-200 sticky top-0 z-30">
+            <h1 class="font-bold text-gray-900 text-sm sm:text-base"><i class="fa-solid fa-shield-halved text-blue-600 mr-1.5"></i> Admin Panel</h1>
             <a href="/" target="_blank" class="text-xs bg-blue-50 text-blue-600 font-semibold px-3 py-1.5 rounded-lg border border-blue-100">Live Store <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i></a>
         </header>
 
-        <main class="max-w-4xl mx-auto p-6 space-y-6">
-            <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-200">
-                <h2 class="text-base font-bold text-gray-900 mb-3"><i class="fa-solid fa-cart-shopping text-blue-600 mr-2"></i> Live Customer Orders</h2>
-                <div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-gray-50 text-gray-500 uppercase"><tr><th class="p-3">Name</th><th class="p-3">Email & Phone</th><th class="p-3">Product</th><th class="p-3">Price</th><th class="p-3">Time</th></tr></thead><tbody id="orderTableBody" class="divide-y divide-gray-100"></tbody></table></div>
+        <main class="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
+            
+            <!-- Live Customer Orders -->
+            <div class="bg-white p-4 sm:p-6 rounded-3xl shadow-sm border border-gray-200 overflow-hidden">
+                <h2 class="text-sm sm:text-base font-bold text-gray-900 mb-3"><i class="fa-solid fa-cart-shopping text-blue-600 mr-2"></i> Live Customer Orders</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs whitespace-nowrap">
+                        <thead class="bg-gray-50 text-gray-500 uppercase">
+                            <tr><th class="p-2.5">Name</th><th class="p-2.5">Contact</th><th class="p-2.5">Product</th><th class="p-2.5">Price</th><th class="p-2.5">Time</th></tr>
+                        </thead>
+                        <tbody id="orderTableBody" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
             </div>
 
-            <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-200">
-                <h2 class="text-base font-bold text-gray-900 mb-3"><i class="fa-solid fa-users-viewfinder text-blue-600 mr-2"></i> Live Visitor IPs</h2>
-                <div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-gray-50 text-gray-500 uppercase"><tr><th class="p-3">IP Address</th><th class="p-3">Country</th><th class="p-3">Device</th><th class="p-3">Time</th></tr></thead><tbody id="visitorTableBody" class="divide-y divide-gray-100"></tbody></table></div>
+            <!-- Live Visitor IPs -->
+            <div class="bg-white p-4 sm:p-6 rounded-3xl shadow-sm border border-gray-200 overflow-hidden">
+                <h2 class="text-sm sm:text-base font-bold text-gray-900 mb-3"><i class="fa-solid fa-users-viewfinder text-blue-600 mr-2"></i> Live Visitor IPs</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs whitespace-nowrap">
+                        <thead class="bg-gray-50 text-gray-500 uppercase">
+                            <tr><th class="p-2.5">IP Address</th><th class="p-2.5">Country</th><th class="p-2.5">Device</th><th class="p-2.5">Time</th></tr>
+                        </thead>
+                        <tbody id="visitorTableBody" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
             </div>
 
-            <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-200">
-                <h2 class="text-base font-bold text-gray-900 mb-3"><i class="fa-solid fa-folder-plus text-blue-600 mr-2"></i> Add New Category</h2>
-                <form id="categoryForm" class="flex gap-3">
-                    <input type="text" id="newCategoryName" placeholder="e.g. Shoes, Watch" required class="flex-1 p-2.5 bg-gray-50 border rounded-xl text-sm">
-                    <button type="submit" class="bg-blue-600 text-white font-semibold px-6 py-2.5 rounded-xl text-sm">Add</button>
+            <!-- Add New Category -->
+            <div class="bg-white p-4 sm:p-6 rounded-3xl shadow-sm border border-gray-200">
+                <h2 class="text-sm sm:text-base font-bold text-gray-900 mb-3"><i class="fa-solid fa-folder-plus text-blue-600 mr-2"></i> Add New Category</h2>
+                <form id="categoryForm" class="flex flex-col sm:flex-row gap-2.5">
+                    <input type="text" id="newCategoryName" placeholder="e.g. Shoes, Watch" required class="flex-1 p-3 bg-gray-50 border rounded-xl text-sm focus:outline-none">
+                    <button type="submit" class="bg-blue-600 text-white font-semibold px-6 py-3 rounded-xl text-sm shadow-md">Add Category</button>
                 </form>
             </div>
 
-            <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-200">
-                <h2 class="text-base font-bold text-gray-900 mb-4"><i class="fa-solid fa-cloud-arrow-up text-blue-600 mr-2"></i> Upload New Product</h2>
+            <!-- Upload New Product (Direct Image/Video File Upload) -->
+            <div class="bg-white p-4 sm:p-6 rounded-3xl shadow-sm border border-gray-200">
+                <h2 class="text-sm sm:text-base font-bold text-gray-900 mb-4"><i class="fa-solid fa-cloud-arrow-up text-blue-600 mr-2"></i> Upload Product (Direct File)</h2>
                 <form id="uploadForm" class="space-y-3.5">
-                    <input type="text" id="pTitle" placeholder="Product Title" required class="w-full p-2.5 bg-gray-50 border rounded-xl text-sm">
-                    <input type="url" id="pMedia" placeholder="Image or Video URL" required class="w-full p-2.5 bg-gray-50 border rounded-xl text-sm">
-                    <div class="grid grid-cols-2 gap-2">
-                        <select id="pCategory" class="w-full p-2.5 bg-gray-50 border rounded-xl text-sm"></select>
-                        <select id="pType" class="w-full p-2.5 bg-gray-50 border rounded-xl text-sm"><option value="image">Image</option><option value="video">Video</option></select>
+                    <input type="text" id="pTitle" placeholder="Product Title" required class="w-full p-3 bg-gray-50 border rounded-xl text-sm focus:outline-none">
+                    
+                    <!-- ডিরেক্ট ফাইল সিলেক্ট করার অপশন (URL এর বদলে) -->
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">Select Image or Video File:</label>
+                        <input type="file" id="pMediaFile" accept="image/*,video/*" required class="w-full p-2.5 bg-gray-50 border rounded-xl text-xs file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="number" id="pPrice" placeholder="Price" required class="w-full p-2.5 bg-gray-50 border rounded-xl text-sm">
-                        <select id="pCurrency" class="w-full p-2.5 bg-gray-50 border rounded-xl text-sm"><option value="৳">BDT (৳)</option><option value="$">USD ($)</option></select>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <select id="pCategory" class="w-full p-3 bg-gray-50 border rounded-xl text-sm"></select>
+                        <select id="pType" class="w-full p-3 bg-gray-50 border rounded-xl text-sm">
+                            <option value="image">Image Format</option>
+                            <option value="video">Video Format</option>
+                        </select>
                     </div>
-                    <textarea id="pDesc" placeholder="Description" rows="3" required class="w-full p-2.5 bg-gray-50 border rounded-xl text-sm"></textarea>
-                    <button type="submit" class="w-full bg-slate-900 text-white font-semibold py-2.5 rounded-xl text-sm">Publish Product</button>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="number" id="pPrice" placeholder="Price" required class="w-full p-3 bg-gray-50 border rounded-xl text-sm">
+                        <select id="pCurrency" class="w-full p-3 bg-gray-50 border rounded-xl text-sm">
+                            <option value="৳">BDT (৳)</option>
+                            <option value="$">USD ($)</option>
+                        </select>
+                    </div>
+                    <textarea id="pDesc" placeholder="Description" rows="3" required class="w-full p-3 bg-gray-50 border rounded-xl text-sm"></textarea>
+                    <button type="submit" class="w-full bg-slate-900 text-white font-semibold py-3 rounded-xl text-sm shadow-md">Publish Product</button>
                 </form>
             </div>
         </main>
@@ -88,9 +122,9 @@
             data.categories.forEach(cat => { options += `<option value="${cat}">${cat}</option>`; });
             document.getElementById('pCategory').innerHTML = options;
 
-            document.getElementById('orderTableBody').innerHTML = data.orders.length === 0 ? `<tr><td colspan="5" class="p-3 text-center text-gray-400">No orders yet.</td></tr>` : data.orders.map(o => `<tr class="hover:bg-gray-50"><td class="p-3 font-bold">${o.name}</td><td class="p-3">${o.email}<br><span class="text-blue-600 font-semibold">${o.phone}</span></td><td class="p-3">${o.productTitle}</td><td class="p-3 font-bold text-emerald-600">${o.price}</td><td class="p-3 text-gray-400">${o.time}</td></tr>`).join('');
+            document.getElementById('orderTableBody').innerHTML = data.orders.length === 0 ? `<tr><td colspan="5" class="p-3 text-center text-gray-400">No orders yet.</td></tr>` : data.orders.map(o => `<tr class="hover:bg-gray-50"><td class="p-2.5 font-bold">${o.name}</td><td class="p-2.5">${o.email}<br><span class="text-blue-600 font-semibold">${o.phone}</span></td><td class="p-2.5">${o.productTitle}</td><td class="p-2.5 font-bold text-emerald-600">${o.price}</td><td class="p-2.5 text-gray-400">${o.time}</td></tr>`).join('');
             
-            document.getElementById('visitorTableBody').innerHTML = data.visitors.length === 0 ? `<tr><td colspan="4" class="p-3 text-center text-gray-400">No visitors yet.</td></tr>` : data.visitors.map(v => `<tr class="hover:bg-gray-50"><td class="p-3 font-mono font-bold text-blue-600">${v.ip}</td><td class="p-3 font-semibold">${v.country}</td><td class="p-3 text-gray-500 truncate max-w-xs">${v.userAgent}</td><td class="p-3 text-gray-400">${v.time}</td></tr>`).join('');
+            document.getElementById('visitorTableBody').innerHTML = data.visitors.length === 0 ? `<tr><td colspan="4" class="p-3 text-center text-gray-400">No visitors yet.</td></tr>` : data.visitors.map(v => `<tr class="hover:bg-gray-50"><td class="p-2.5 font-mono font-bold text-blue-600">${v.ip}</td><td class="p-2.5 font-semibold">${v.country}</td><td class="p-2.5 text-gray-500 truncate max-w-xs">${v.userAgent}</td><td class="p-2.5 text-gray-400">${v.time}</td></tr>`).join('');
         }
 
         document.getElementById('categoryForm').addEventListener('submit', async (e) => {
@@ -100,14 +134,46 @@
             if(res.ok) { alert('Category Added!'); document.getElementById('newCategoryName').value = ''; loadAdminData(); }
         });
 
+        // ডিরেক্ট ফাইল রিড করে সার্ভারে পাঠানোর লজিক (FileReader)
         document.getElementById('uploadForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const res = await fetch('/api/products', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title: document.getElementById('pTitle').value, media: document.getElementById('pMedia').value, type: document.getElementById('pType').value, category: document.getElementById('pCategory').value, price: document.getElementById('pPrice').value, currency: document.getElementById('pCurrency').value, desc: document.getElementById('pDesc').value })
-            });
-            if(res.ok) { alert('Product Published!'); document.getElementById('uploadForm').reset(); }
+            const fileInput = document.getElementById('pMediaFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select an image or video file.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = async function(event) {
+                const base64Media = event.target.result; // ফাইলের ডাটা স্ট্রিং
+
+                const data = {
+                    title: document.getElementById('pTitle').value,
+                    media: base64Media,
+                    type: document.getElementById('pType').value,
+                    category: document.getElementById('pCategory').value,
+                    price: document.getElementById('pPrice').value,
+                    currency: document.getElementById('pCurrency').value,
+                    desc: document.getElementById('pDesc').value
+                };
+
+                const res = await fetch('/api/products', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if(res.ok) {
+                    alert('Product Published Successfully with Direct File!');
+                    document.getElementById('uploadForm').reset();
+                    loadAdminData();
+                } else {
+                    alert('Failed to upload. File might be too large.');
+                }
+            };
+            reader.readAsDataURL(file);
         });
 
         setInterval(() => { if(!document.getElementById('adminDashboard').classList.contains('hidden')) loadAdminData(); }, 4000);
